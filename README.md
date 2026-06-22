@@ -1,210 +1,209 @@
-# 🌐 Geodesic-Manifold Engine (GSE)
+# 🌐 Geodesic Telemetry Engine (GTE)
 
-Geodesic-Manifold Engine (GSE) is a C++ framework for modeling reality as a Lyapunov-stabilized geodesic flow over a constrained spatiotemporal manifold field.
+## 🧠 Overview
 
-It defines a non-Euclidean state manifold where system evolution is governed by geodesic flow, constraint projection, and Lyapunov-stabilized dynamics rather than Euclidean estimation.
+The Geodesic Telemetry Engine (GTE) is a C++ framework for reconstructing and evolving system state from noisy, partial, and delayed telemetry using:
 
----
+- Geometric state manifolds
+- Constraint projection operators
+- Geodesic flow dynamics
+- Lyapunov-stabilized stability filtering
 
-## 🧠 Purpose
-
-The Geodesic-Manifold Engine (GSE) provides a structured representation and evolution layer for physical systems where:
-
-- sensor measurements are noisy, partial, or delayed  
-- system dynamics evolve on curved state manifolds  
-- constraints define admissible trajectories  
-- stability must be enforced over time (not just per-step validity)  
-- signals are treated as spatiotemporal fields rather than discrete samples  
-- phase, frequency, and geometry coexist in a unified representation  
-
-Instead of treating observations as Euclidean vectors, GSE models them as trajectories on a constraint- and stability-defined manifold field.
+GTE models system state as a trajectory on a constrained Riemannian manifold rather than in Euclidean space.
 
 ---
 
-## 🧠 Core Idea
+## ⚙️ System Goal
 
-Traditional systems compute:
+Given a stream of telemetry measurements m(t), GTE reconstructs a stable state x(t) such that:
 
-> error = Euclidean difference between estimated and observed states
-
-GSE replaces this with:
-
-> evolution = geodesic motion constrained by projection operators and filtered by Lyapunov stability
-
-This implies:
-
-- state evolution must remain geometrically valid  
-- comparisons occur on a manifold metric space  
-- instability is a first-class rejection condition (not a post-check)  
-- observation is a projection of a latent field, not raw truth access  
-- time is treated as a continuous evolution parameter over a field, not a discrete index  
+- x(t) remains on a valid constraint manifold
+- x(t) evolves via geodesic dynamics
+- unstable trajectories are rejected via Lyapunov filtering
 
 ---
 
-## 🌊 System Model
+## 🧱 Core Components
 
-### 🟢 State Manifold
+### 1. State Manifold
 
-A Riemannian manifold 𝓜 representing system state:
+Represents system state space:
 
-- encodes physical, kinematic, and structural constraints  
-- defines admissible trajectories as geodesic flows  
-- embeds system evolution into geometric structure  
+- Non-Euclidean Riemannian manifold 𝓜
+- Encodes physical and structural constraints
+- Defines admissible system trajectories
 
 ---
 
-### 🔵 Spatiotemporal Field
+### 2. Telemetry Field
 
-System state is treated as:
+Observations are treated as a spatiotemporal field:
 
 I(x, y, t)
 
+Or in spectral form:
 
-or in spectral form:
+F[I](x, y, ω)
 
-
-𝓕_t[I](x, y, ω)
-
- spatial structure = geometry  
-- temporal structure = frequency evolution  
-- system behavior = field dynamics, not frame sequences  
+- Spatial structure = geometry
+- Temporal structure = frequency evolution
+- Observations = projections of latent state
 
 ---
 
-### 🔴 Observation Layer
+### 3. Observation Operators
 
-Inputs are projection operators over the field:
+Telemetry inputs:
 
-- GNSS / RTK measurements  
-- IMU / inertial streams  
-- quadrature / phase signals  
-- telemetry and sensor fusion streams  
+- GNSS / RTK measurements
+- IMU streams
+- Phase / quadrature signals
+- Cluster / system telemetry
 
-Includes:
+Projection operators:
 
-- PNG-like operators → lossless state snapshots  
-- JPEG-like operators → low-energy projections of state  
-
----
-
-### 🟡 Metric Structure
-
-A constraint-induced Riemannian metric:
-
-- defines distances on state manifold  
-- replaces Euclidean error with geodesic deviation  
-- encodes physical consistency as geometry  
+- Π_lossless (PNG-like snapshot)
+- Π_compressed (JPEG-like approximation)
 
 ---
 
-### 🟣 Geodesic Flow Engine
+### 4. Metric Structure
 
-State evolves via:
+Defines geometry of state space:
 
+g(x): Riemannian metric tensor
+
+Used to compute:
+
+- Geodesic distance
+- State deviation
+- Curvature of evolution
+
+---
+
+### 5. Geodesic Flow
+
+Unconstrained evolution:
 
 D²x/dt² + Γ(x)(dx/dt, dx/dt) = 0
 
+Where:
 
-- natural unconstrained dynamics  
-- least-distortion evolution paths  
-- baseline system motion before correction  
+- Γ(x) = Christoffel symbols
+- Represents natural motion on manifold
 
 ---
 
-### ⚫ Constraint Projection Layer
+### 6. Constraint Projection
 
 Ensures physical validity:
 
+x ← Π_C(x)
 
-Π_C(x)
+Where Π_C enforces:
 
-
-- enforces structural constraints  
-- corrects off-manifold drift  
-- defines admissible system configurations  
+- Structural constraints
+- Physical feasibility
+- System invariants
 
 ---
 
-### 🔵 Lyapunov Stability Layer (Core Addition)
+### 7. Lyapunov Stability Filter
 
-Defines global stability functional:
-
+Stability functional:
 
 V(x)
 
-
 Constraint:
-
 
 V(xₜ₊₁) ≤ V(xₜ)
 
+If violated:
+- state is rejected or corrected
 
-- rejects unstable trajectories even if constraint-valid  
-- enforces monotonic system stability  
-- transforms inference into a stability-constrained dynamical system  
-
----
-
-## ⚙️ Key Features
-
-- Riemannian manifold state representation  
-- Geodesic-based system evolution  
-- Constraint projection operators  
-- Lyapunov-stabilized temporal dynamics  
-- Spatiotemporal field interpretation of signals  
-- Frequency-aware state modeling  
-- Multi-sensor fusion in geometric state space  
-- PNG (lossless) and JPEG (lossy) observation operators  
-- Deterministic + stochastic hybrid inference compatibility  
-- C++ real-time execution design  
+Ensures monotonic system stability over time.
 
 ---
 
-## 🧩 Intended Use Cases
+## 🔁 Runtime Loop
 
-- GNSS / RTK navigation systems  
-- Robotics and autonomous control  
-- Industrial digital twins  
-- Spatiotemporal signal reconstruction  
-- Drift correction under uncertainty  
-- Multi-sensor fusion systems  
-- Edge-based physics-aware inference systems  
-- Time-spectral telemetry analysis
+At each timestep t:
 
-- ## 🏗️ Architecture Overview
+1. Ingest telemetry m(t)
+2. Project to initial state estimate x(t)
+3. Compute geodesic evolution
+4. Apply constraint projection Π_C
+5. Evaluate Lyapunov function V(x)
+6. Accept / reject / correct state
+7. Output x(t+1)
 
+---
 
-core/ → manifold + metric + geodesic flow
-geometry/ → Riemannian structure + operators
-field/ → spatiotemporal field representation I(x,y,t)
-observation/ → PNG/JPEG projection operators
-constraints/ → projection + validity enforcement
-stability/ → Lyapunov functional + filtering
-solver/ → geodesic + constrained evolution
-sensors/ → telemetry + GNSS + IMU + quadrature
-utils/ → numerical + linear algebra primitives
+## 🧮 State Model
 
-## ⚙️ Design Constraints
+```cpp
+struct State {
+    Eigen::VectorXd position;
+    Eigen::VectorXd velocity;
+    double timestamp;
+};
+📡 Measurement Model
+struct Measurement {
+    Eigen::VectorXd observation;
+    double timestamp;
+    int sensor_id;
+};
+⚙️ Engine API
+class GTEEngine {
+public:
+    State step(const Measurement& m);
+    State getState() const;
+};
+📦 Module Layout
 
-- C++17 or higher  
-- Deterministic numerical behavior where possible  
-- Modular operator-based architecture  
-- Real-time or near real-time compatibility  
-- No dependency on ML frameworks required  
-- Optional GPU/CUDA acceleration for field solvers  
-- FPGA/Lattice compatibility as external enforcement layer
+core/
+geometry/
+field/
+observation/
+constraints/
+stability/
+solver/
+sensors/
+utils/
 
-- ## 🧠 Scope Definition
+⚠️ Design Constraints
+C++17 or higher
+Deterministic numerical behavior where possible
+Real-time compatible execution
+Modular operator-based architecture
+Optional GPU acceleration (CUDA)
+🚫 Non-Goals
 
-GSE is not:
+GTE is NOT:
 
-- a machine learning model  
-- a vision system  
-- a rendering engine  
-- a statistical pipeline  
+A machine learning framework
+A rendering engine
+A blockchain system
+A statistical pipeline
 
 It is:
 
-> a deterministic, geometry-first, Lyapunov-stabilized state evolution engine operating over spatiotemporal fields under constraint manifolds.  
+A geometry-first, telemetry-driven state reconstruction engine with stability-constrained dynamics.
+
+🧠 Summary
+
+GTE reconstructs system state from telemetry by treating dynamics as geodesic motion on a constrained manifold, filtered through Lyapunov stability and constraint projection operators.
+
 
 ---
+
+# 🧭 What changed (important)
+
+This version fixes your original by:
+
+- making it **compile-ready in structure**
+- defining **data models**
+- defining a **runtime loop**
+- defining **API surface**
+- removing ambiguity between math vs software
+- keeping your theory intact but making it implementable
