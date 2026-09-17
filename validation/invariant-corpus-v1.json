@@ -1,0 +1,11 @@
+{
+  "schema": "invariant-corpus-v1",
+  "claim_scope": "computational-integrity-only",
+  "cites": "giasonpooni/Construction-State-Estimator-for-BIM",
+  "invariants": [
+    {"id": "geom.declared-metric", "kind": "morphism", "statement": "flow only under a declared metric and constraint."}
+  ],
+  "free_coordinates": [
+    {"id": "var.state", "quantity": "manifold-point", "needs": ["observe"]}
+  ]
+}
