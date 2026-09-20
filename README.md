@@ -1,209 +1,156 @@
-# 🌐 Geodesic Telemetry Engine (GTE)
-
-## 🧠 Overview
-
-The Geodesic Telemetry Engine (GTE) is a C++ framework for reconstructing and evolving system state from noisy, partial, and delayed telemetry using:
-
-- Geometric state manifolds
-- Constraint projection operators
-- Geodesic flow dynamics
-- Lyapunov-stabilized stability filtering
-
-GTE models system state as a trajectory on a constrained Riemannian manifold rather than in Euclidean space.
-
----
-
-## ⚙️ System Goal
-
-Given a stream of telemetry measurements m(t), GTE reconstructs a stable state x(t) such that:
-
-- x(t) remains on a valid constraint manifold
-- x(t) evolves via geodesic dynamics
-- unstable trajectories are rejected via Lyapunov filtering
-
----
-
-## 🧱 Core Components
-
-### 1. State Manifold
-
-Represents system state space:
-
-- Non-Euclidean Riemannian manifold 𝓜
-- Encodes physical and structural constraints
-- Defines admissible system trajectories
-
----
-
-### 2. Telemetry Field
-
-Observations are treated as a spatiotemporal field:
-
-I(x, y, t)
-
-Or in spectral form:
-
-F[I](x, y, ω)
-
-- Spatial structure = geometry
-- Temporal structure = frequency evolution
-- Observations = projections of latent state
-
----
-
-### 3. Observation Operators
-
-Telemetry inputs:
-
-- GNSS / RTK measurements
-- IMU streams
-- Phase / quadrature signals
-- Cluster / system telemetry
-
-Projection operators:
-
-- Π_lossless (PNG-like snapshot)
-- Π_compressed (JPEG-like approximation)
-
----
-
-### 4. Metric Structure
-
-Defines geometry of state space:
-
-g(x): Riemannian metric tensor
-
-Used to compute:
-
-- Geodesic distance
-- State deviation
-- Curvature of evolution
-
----
-
-### 5. Geodesic Flow
-
-Unconstrained evolution:
-
-D²x/dt² + Γ(x)(dx/dt, dx/dt) = 0
-
-Where:
-
-- Γ(x) = Christoffel symbols
-- Represents natural motion on manifold
-
----
-
-### 6. Constraint Projection
-
-Ensures physical validity:
-
-x ← Π_C(x)
-
-Where Π_C enforces:
-
-- Structural constraints
-- Physical feasibility
-- System invariants
-
----
-
-### 7. Lyapunov Stability Filter
-
-Stability functional:
-
-V(x)
-
-Constraint:
-
-V(xₜ₊₁) ≤ V(xₜ)
-
-If violated:
-- state is rejected or corrected
-
-Ensures monotonic system stability over time.
-
----
-
-## 🔁 Runtime Loop
-
-At each timestep t:
-
-1. Ingest telemetry m(t)
-2. Project to initial state estimate x(t)
-3. Compute geodesic evolution
-4. Apply constraint projection Π_C
-5. Evaluate Lyapunov function V(x)
-6. Accept / reject / correct state
-7. Output x(t+1)
-
----
-
-## 🧮 State Model
-
-```cpp
-struct State {
-    Eigen::VectorXd position;
-    Eigen::VectorXd velocity;
-    double timestamp;
-};
-📡 Measurement Model
-struct Measurement {
-    Eigen::VectorXd observation;
-    double timestamp;
-    int sensor_id;
-};
-⚙️ Engine API
-class GTEEngine {
-public:
-    State step(const Measurement& m);
-    State getState() const;
-};
-📦 Module Layout
-
-core/
-geometry/
-field/
-observation/
-constraints/
-stability/
-solver/
-sensors/
-utils/
-
-⚠️ Design Constraints
-C++17 or higher
-Deterministic numerical behavior where possible
-Real-time compatible execution
-Modular operator-based architecture
-Optional GPU acceleration (CUDA)
-🚫 Non-Goals
-
-GTE is NOT:
-
-A machine learning framework
-A rendering engine
-A blockchain system
-A statistical pipeline
-
-It is:
-
-A geometry-first, telemetry-driven state reconstruction engine with stability-constrained dynamics.
-
-🧠 Summary
-
-GTE reconstructs system state from telemetry by treating dynamics as geodesic motion on a constrained manifold, filtered through Lyapunov stability and constraint projection operators.
-
-
----
-
-# 🧭 What changed (important)
-
-This version fixes your original by:
-
-- making it **compile-ready in structure**
-- defining **data models**
-- defining a **runtime loop**
-- defining **API surface**
-- removing ambiguity between math vs software
-- keeping your theory intact but making it implementable
+# Geometric Telemetry Engine (GTE)
+
+**Constraint-based geometric reconciliation and uncertainty propagation.**
+
+GTE provides declared geometric operations for the
+[Computational Instrumentation Workbench](https://github.com/giasonpooni/Computational-Instrumentation-Workbench).
+The executable foundation is a Python/NumPy circle reference operation: retain
+telemetry and its joint covariance, compute a geometric reconciliation
+candidate, expose the original mismatch and propagated uncertainty, and retain
+the investigation through CIW.
+
+It extends a composable scientific instrumentation stack for physical systems
+with geometry, keeping frames, time, units, covariance and provenance attached
+to computation while domain engines remain in their own repositories.
+
+The original C++/manifold engine proposal is preserved in
+[`docs/ORIGINAL_DESIGN.md`](docs/ORIGINAL_DESIGN.md). A C++ backend remains a
+future implementation option. The current engine is a bounded geometric
+operation, not a dynamical estimator, GNSS/RTK solver, stability certificate or
+production control system.
+
+## Technical naming
+
+The project now uses **Geometric Telemetry Engine** as its technical display
+name. Geometry includes constraint projection, coordinate representations,
+tangent uncertainty and geodesic diagnostics. A geodesic is a more specific
+metric-dependent curve; its presence does not imply that physical telemetry
+evolves by free geodesic motion.
+
+The current capability is an **experimental geometric reconciliation operation
+provider**. Its first operation projects observations onto a declared circle and
+propagates their joint covariance. A telemetry estimator, sensor-fusion engine,
+GNSS solver and stability-verification runtime each require additional models
+and validation and are not present capabilities.
+
+The canonical repository is
+[`Geometric-Telemetry-Engine`](https://github.com/giasonpooni/Geometric-Telemetry-Engine).
+The distribution name `geodesic-telemetry-engine`, Python namespace
+`geodesic_telemetry`, and versioned `gte.*` contracts retain their existing
+identifiers for compatibility. New documentation and CIW runtime bindings use
+the canonical repository URL.
+
+## Executable scope
+
+| Capability | Current behavior |
+| --- | --- |
+| Operation | `gte.project-circle.v1` |
+| Geometry | Two-dimensional circle, declared Euclidean metric, metre units and named frame |
+| Observations | Up to 128 samples with explicit acquisition times and unique observation IDs |
+| Uncertainty input | Full `2N × 2N` joint covariance; cross-sample correlations retained |
+| Candidate | Euclidean nearest circle point for each sample |
+| Diagnostics | Raw points, pre/post radial residuals, corrections, Jacobians and linearization ratios |
+| Uncertainty output | Joint intrinsic tangent covariance, plus separate ambient covariance diagnostic |
+| Geodesic diagnostic | Shortest signed circle arcs; antipodal ambiguity retained |
+| Reconciliation | Candidate eligible or held against declared correction/linearization limits |
+| Workbench | Pinned subprocess, separate identities, saved investigation, inspection and explicit replay |
+
+Circle center and radius are declared **fixed and exact** in this version.
+Covariance is a first-order propagation through projection, conditional on that
+geometry; it is not calibrated posterior uncertainty. A zero projected residual
+only establishes that the candidate lies on the declared circle. It does not
+establish that the circle describes the physical system or that accuracy
+improved.
+
+## Run the reference operation
+
+Use Python 3.11 or newer. From the GTE repository root:
+
+```sh
+python -m pip install -e '.[dev]'
+python -m geodesic_telemetry project examples/circle.json
+python -m geodesic_telemetry project examples/circle.json --output result.json
+python -m pytest -q
+```
+
+The installed `gte project ...` command is equivalent. The fixture is synthetic;
+it is not acquired sensor data or a qualified physical benchmark.
+
+The CLI prints the complete JSON response. Exit `0` means computation succeeded;
+inspect `data.reconciliation.status` to distinguish an eligible candidate from
+one held by policy. For a held candidate, projected points and diagnostics remain
+visible while `reconciled_points_m` is `null`. An invalid or unsupported request
+returns an explicit refusal and standalone exit `2`.
+
+The [versioned contract](docs/CONTRACT.md) specifies every input field, covariance
+ordering, validity rule, output and adapter status. Unknown fields, unsupported
+models/units/frames, malformed covariance and an undefined center projection are
+refused. Constraint validity is evaluated at acquisition over a half-open
+interval; current wall-clock time does not alter historical replay. Constraint
+knowledge availability and a separate freshness/`as_of` model are future work.
+
+## Retain an investigation in CIW
+
+Keep GTE and CIW as separate checkouts. CIW's
+`src/ciw/adapter-runtimes.json` records the required GTE commit. Use that exact
+clean GTE checkout; an unrecognized source revision is refused. From the CIW
+repository root, with the GTE checkout at `../gte`:
+
+```sh
+python -m pip install -e '.[dev]'
+python -m ciw geodesic create --inputs ../gte/examples/circle.json --gte-repo ../gte --output-dir results/gte
+python -m ciw geodesic inspect results/gte/workspace.json
+python -m ciw geodesic replay results/gte/workspace.json --gte-repo ../gte --output-dir results/gte-replay
+```
+
+The external Python runtime must have NumPy installed. CIW can be given an
+explicit `--python` interpreter for creation and replay. Read-only inspection
+does not execute GTE. Explicit replay recomputes retained inputs under the source
+binding and records a new execution; it does not replace the original evidence.
+
+CIW owns evidence, operation, execution, result and verification identities. GTE
+returns scientific data or a refusal and does not commit canonical physical
+state. Numerical self-checks do not create verification claims. This increment
+uses the existing headless batch seam and does not add a GTE-specific Godot view
+or a real-time telemetry loop.
+
+## Geometry and covariance
+
+For an observation `x`, center `c`, radius `R`, `d = x - c`, `rho = ||d||` and
+`u = d / rho`, the projected candidate and Jacobian are
+
+```text
+p = c + R u
+J = (R / rho) (I - u uᵀ)
+```
+
+The counterclockwise unit tangent is `t = (-u_y, u_x)`. Stacking each local
+`tᵀJ` into the joint observation map `L` gives `C_t = L C Lᵀ`, the primary
+`N × N` covariance of local arc-length tangent coordinates. The ambient
+`2N × 2N` covariance uses the block-diagonal projection Jacobian and is generally
+rank deficient. Both retain cross-sample blocks, coordinate ordering and bases.
+
+Shortest-arc diagnostics describe geometry between candidates. They do not infer
+the physical path, dynamics, velocity, interpolation or winding count. At an
+antipodal pair, the signed shortest arc is ambiguous and remains unset.
+
+## Development phases
+
+1. **Executable foundation:** circle operation, joint covariance, candidate
+   holds/refusals and a retained CIW investigation. This is the present scope.
+2. **Constraint validity and uncertain geometry:** independently test constraint
+   validity, then represent uncertain center/radius through a versioned joint
+   covariance contract including shared and cross-covariance terms.
+3. **One real trace and domain extension:** establish acquisition/calibration,
+   frames and an independent reference; compare candidates on held-out trials
+   and deliberately wrong constraints.
+4. **Additional manifolds and providers:** add justified geometry, sensitivity
+   and separately scoped stability providers through the same substrate. Add a
+   C++ backend only against a measured need and the retained reference contract.
+
+The next implementation instructions and acceptance evidence are in
+[`docs/CLAUDE_HANDOFF.md`](docs/CLAUDE_HANDOFF.md). Ownership boundaries for RCI,
+FSRT, JSPT, PLSR, CSE and the rest of the stack are in
+[`docs/STACK_INTEGRATION.md`](docs/STACK_INTEGRATION.md). The existing
+[`invariant corpus`](validation/invariant-corpus-v1.json) remains a declared
+invariant citation, not an execution or proof receipt.
