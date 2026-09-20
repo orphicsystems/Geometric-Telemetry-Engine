@@ -140,3 +140,8 @@ antipodal pair, the signed shortest arc is ambiguous and remains unset.
 
 The existing [invariant corpus](validation/invariant-corpus-v1.json) is a declared
 invariant citation, not an execution or proof receipt.
+
+## License
+
+MPL-2.0; see [LICENSE](LICENSE) and [LICENSE-POLICY.md](LICENSE-POLICY.md).
+Historical AGPL grants and third-party terms remain separately applicable.
