@@ -2,8 +2,7 @@
 
 `gte.project-circle.v1` is a deterministic **geometric reconciliation candidate**
 operation. It is not a dynamical estimator, GNSS solver, verification certificate,
-or authorization to replace observations. Python/NumPy is the executable reference;
-the original C++ backend direction remains an extension behind the same contract.
+or authorization to replace observations. Python/NumPy is the executable reference.
 
 The current project display name is **Geometric Telemetry Engine (GTE)**.
 The canonical repository is `giasonpooni/Geometric-Telemetry-Engine`; historical
@@ -135,4 +134,4 @@ response is `{schema:"ciw.adapter-response.v1",status:"ok",data:RESULT}`; a refu
 is `{schema:"ciw.adapter-response.v1",status:"refused",refusal:{code,message}}`.
 Both are normal protocol responses (exit 0). The standalone CLI exits 2 on a
 refusal. The adapter rejects duplicate keys and nonfinite JSON numbers. This
-small batch protocol does not claim completion of CIW's future streaming ABI.
+small batch protocol does not implement a streaming ABI.

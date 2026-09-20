@@ -13,11 +13,9 @@ It extends a composable scientific instrumentation stack for physical systems
 with geometry, keeping frames, time, units, covariance and provenance attached
 to computation while domain engines remain in their own repositories.
 
-The original C++/manifold engine proposal is preserved in
-[`docs/ORIGINAL_DESIGN.md`](docs/ORIGINAL_DESIGN.md). A C++ backend remains a
-future implementation option. The current engine is a bounded geometric
-operation, not a dynamical estimator, GNSS/RTK solver, stability certificate or
-production control system.
+The current engine is a bounded Python/NumPy geometric operation. It does not
+implement a C++ backend, dynamical estimator, GNSS/RTK solver, stability
+certificate or production control system.
 
 ## Technical naming
 
@@ -87,7 +85,7 @@ ordering, validity rule, output and adapter status. Unknown fields, unsupported
 models/units/frames, malformed covariance and an undefined center projection are
 refused. Constraint validity is evaluated at acquisition over a half-open
 interval; current wall-clock time does not alter historical replay. Constraint
-knowledge availability and a separate freshness/`as_of` model are future work.
+knowledge availability and separate freshness/`as_of` semantics are unsupported.
 
 ## Retain an investigation in CIW
 
@@ -134,23 +132,11 @@ Shortest-arc diagnostics describe geometry between candidates. They do not infer
 the physical path, dynamics, velocity, interpolation or winding count. At an
 antipodal pair, the signed shortest arc is ambiguous and remains unset.
 
-## Development phases
+## Documentation
 
-1. **Executable foundation:** circle operation, joint covariance, candidate
-   holds/refusals and a retained CIW investigation. This is the present scope.
-2. **Constraint validity and uncertain geometry:** independently test constraint
-   validity, then represent uncertain center/radius through a versioned joint
-   covariance contract including shared and cross-covariance terms.
-3. **One real trace and domain extension:** establish acquisition/calibration,
-   frames and an independent reference; compare candidates on held-out trials
-   and deliberately wrong constraints.
-4. **Additional manifolds and providers:** add justified geometry, sensitivity
-   and separately scoped stability providers through the same substrate. Add a
-   C++ backend only against a measured need and the retained reference contract.
+- [Versioned operation contract](docs/CONTRACT.md)
+- [Workbench integration boundary](docs/STACK_INTEGRATION.md)
+- [Contributor invariants](CONTRIBUTING.md)
 
-The next implementation instructions and acceptance evidence are in
-[`docs/CLAUDE_HANDOFF.md`](docs/CLAUDE_HANDOFF.md). Ownership boundaries for RCI,
-FSRT, JSPT, PLSR, CSE and the rest of the stack are in
-[`docs/STACK_INTEGRATION.md`](docs/STACK_INTEGRATION.md). The existing
-[`invariant corpus`](validation/invariant-corpus-v1.json) remains a declared
+The existing [invariant corpus](validation/invariant-corpus-v1.json) is a declared
 invariant citation, not an execution or proof receipt.
