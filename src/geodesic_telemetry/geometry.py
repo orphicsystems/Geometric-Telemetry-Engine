@@ -309,3 +309,272 @@ def signed_arc_displacements(
         raise ValueError("arc lengths overflow float64")
     arcs[ambiguous] = np.nan
     return arcs, ambiguous
+
+
+GEOMETRY_PARAMETER_ORDER = ("center_x", "center_y", "radius")
+
+
+def circle_geometry_jacobians(
+    points: ArrayLike,
+    center: ArrayLike,
+    radius: float,
+    *,
+    origin_atol: float = 1e-12,
+    origin_rtol: float = 1e-12,
+) -> tuple[FloatArray, FloatArray, FloatArray]:
+    """Project points and return observation and geometry derivatives.
+
+    Returns ``(projected[N,2], observation_jacobians[N,2,2],
+    geometry_jacobians[N,2,3])``. Geometry parameters are ordered
+    ``[center_x, center_y, radius]`` and carry the coordinate unit. For
+    ``p=c+R*u`` the derivative blocks are ``dp/dx=J``, ``dp/dc=I-J`` and
+    ``dp/dR=u``. A translated circle moves its candidate by the same
+    translation only where the radial projection contributes nothing, so
+    ``dp/dc`` is not the identity. Radius enters ``p`` linearly, so ``dp/dR``
+    is exact; the remaining blocks are first order in the declared point.
+    """
+    projected, jacobians = project_circle(
+        points, center, radius, origin_atol=origin_atol, origin_rtol=origin_rtol
+    )
+    unit = _circle_unit_vectors(projected, center, radius)
+    with np.errstate(over="ignore", invalid="ignore"):
+        geometry = np.concatenate(
+            (np.eye(2)[None, :, :] - jacobians, unit[:, :, None]), axis=2
+        )
+    if not np.all(np.isfinite(geometry)):
+        raise ValueError("geometry Jacobian overflows float64")
+    return projected, jacobians, geometry
+
+
+def _validated_geometry_jacobians(geometry_jacobians: ArrayLike, count: int) -> FloatArray:
+    array = _finite_array(geometry_jacobians, "geometry_jacobians")
+    if array.shape != (count, 2, 3):
+        raise ValueError("geometry_jacobians must have shape (N, 2, 3)")
+    return array
+
+
+def joint_sensitivity(
+    observation_jacobians: ArrayLike, geometry_jacobians: ArrayLike
+) -> FloatArray:
+    """Assemble ``dp/d[observations, geometry]`` of shape ``(N, 2, 2N+3)``.
+
+    Column order is sample-major ``x,y`` for the ``2N`` observation
+    coordinates followed by ``center_x, center_y, radius``. Observation blocks
+    are block diagonal because each candidate depends on its own sample only.
+    The three geometry columns are shared by every sample; that shared block is
+    what keeps declared geometry uncertainty correlated across the batch
+    instead of averaging away like independent measurement noise.
+    """
+    observation = _validated_jacobians(observation_jacobians)
+    count = len(observation)
+    geometry = _validated_geometry_jacobians(geometry_jacobians, count)
+    sensitivity = np.zeros((count, 2, 2 * count + 3))
+    index = np.arange(count)
+    block = np.zeros((count, 2, count, 2))
+    block[index, :, index, :] = observation
+    sensitivity[:, :, : 2 * count] = block.reshape(count, 2, 2 * count)
+    sensitivity[:, :, 2 * count :] = geometry
+    return sensitivity
+
+
+def _validated_sensitivity(sensitivity: ArrayLike) -> FloatArray:
+    array = _finite_array(sensitivity, "sensitivity")
+    if array.ndim != 3 or array.shape[1] != 2 or not len(array):
+        raise ValueError("sensitivity must have shape (N, 2, M), with N >= 1")
+    if array.shape[2] != 2 * len(array) + 3:
+        raise ValueError("sensitivity must have 2N+3 joint parameter columns")
+    return array
+
+
+def directional_rows(sensitivity: ArrayLike, directions: ArrayLike) -> FloatArray:
+    """Contract each sample's sensitivity onto a recorded unit direction.
+
+    Returns ``(N, 2N+3)``; row ``i`` is ``directions[i].T @ sensitivity[i]``,
+    the first-order response of one scalar local coordinate to every joint
+    parameter. Tangent directions give signed arc length and the radial unit
+    direction gives the signed distance from the declared circle.
+    """
+    array = _validated_sensitivity(sensitivity)
+    bases = _validated_bases(directions, len(array))
+    with np.errstate(over="ignore", invalid="ignore"):
+        rows = np.einsum("ia,iab->ib", bases, array, optimize=True)
+    if not np.all(np.isfinite(rows)):
+        raise ValueError("directional rows overflow float64")
+    return rows
+
+
+def _validated_rows(rows: ArrayLike, name: str = "rows") -> FloatArray:
+    array = _finite_array(rows, name)
+    if array.ndim != 2 or not array.size:
+        raise ValueError(f"{name} must be a nonempty two-dimensional matrix")
+    return array
+
+
+def propagate_linear_map(covariance: ArrayLike, rows: ArrayLike) -> FloatArray:
+    """Return the validated first-order image ``rows @ C @ rows.T``.
+
+    ``rows`` is any linear map from the joint parameters to derived
+    coordinates; ``covariance`` must match its column count. All supplied
+    correlations participate. The result is validated as a covariance, so a
+    computation that leaves the positive-semidefinite cone is refused rather
+    than repaired.
+    """
+    array = _validated_rows(rows)
+    matrix = validate_covariance(covariance, dimension=array.shape[1])
+    with np.errstate(over="ignore", invalid="ignore"):
+        propagated = array @ matrix @ array.T
+    if not np.all(np.isfinite(propagated)):
+        raise ValueError("covariance propagation overflows float64")
+    return validate_covariance(propagated, dimension=len(array))
+
+
+def cross_map_covariance(
+    covariance: ArrayLike, left_rows: ArrayLike, right_rows: ArrayLike
+) -> FloatArray:
+    """Return ``left @ C @ right.T`` between two derived coordinate sets.
+
+    This block is generally not symmetric and is not a covariance on its own.
+    It is retained so that correlation between distinct derived coordinates,
+    such as arc length and radial distance, stays inspectable.
+    """
+    left = _validated_rows(left_rows, "left_rows")
+    right = _validated_rows(right_rows, "right_rows")
+    if left.shape[1] != right.shape[1]:
+        raise ValueError("left and right rows must share joint parameter columns")
+    matrix = validate_covariance(covariance, dimension=left.shape[1])
+    with np.errstate(over="ignore", invalid="ignore"):
+        propagated = left @ matrix @ right.T
+    if not np.all(np.isfinite(propagated)):
+        raise ValueError("cross covariance propagation overflows float64")
+    return propagated
+
+
+def covariance_term_decomposition(
+    covariance: ArrayLike, rows: ArrayLike, observation_dimension: int
+) -> tuple[FloatArray, FloatArray, FloatArray]:
+    """Split ``rows @ C @ rows.T`` into observation, geometry and cross parts.
+
+    Returns ``(observation_term, geometry_term, cross_term)`` whose sum is the
+    propagated covariance. The observation and geometry terms are separately
+    positive semidefinite. The cross term is symmetric but generally indefinite
+    and is not a covariance; it is reported because discarding it would
+    misstate the declared joint uncertainty. The geometry term has rank at most
+    three for any batch size, so it cannot be reduced by collecting more
+    samples under the same declared geometry.
+    """
+    array = _validated_rows(rows)
+    split = int(observation_dimension)
+    if not 0 <= split <= array.shape[1]:
+        raise ValueError("observation_dimension must index inside the joint parameters")
+    matrix = validate_covariance(covariance, dimension=array.shape[1])
+    observation, geometry = array[:, :split], array[:, split:]
+    with np.errstate(over="ignore", invalid="ignore"):
+        observation_term = observation @ matrix[:split, :split] @ observation.T
+        geometry_term = geometry @ matrix[split:, split:] @ geometry.T
+        mixed = observation @ matrix[:split, split:] @ geometry.T
+        cross_term = mixed + mixed.T
+    for term, name in ((observation_term, "observation"), (geometry_term, "geometry"),
+                       (cross_term, "cross")):
+        if not np.all(np.isfinite(term)):
+            raise ValueError(f"{name} covariance term overflows float64")
+    count = len(array)
+    return (
+        validate_covariance(observation_term, dimension=count),
+        validate_covariance(geometry_term, dimension=count),
+        cross_term,
+    )
+
+
+def joint_offset_covariances(covariance: ArrayLike, count: int) -> FloatArray:
+    """Return each ``(2,2)`` covariance of the offset ``d_i = x_i - center``.
+
+    The offset drives the radial projection, so its uncertainty, not the
+    observation uncertainty alone, sets the linearization domain once the
+    declared center is uncertain. Center covariance and observation/center
+    cross terms are both included with their signs.
+    """
+    samples = int(count)
+    if samples < 1:
+        raise ValueError("count must be a positive sample count")
+    matrix = validate_covariance(covariance, dimension=2 * samples + 3)
+    index = np.arange(samples)
+    blocks = matrix[: 2 * samples, : 2 * samples].reshape(samples, 2, samples, 2)
+    observation = blocks[index, :, index, :]
+    mixed = matrix[: 2 * samples, 2 * samples : 2 * samples + 2].reshape(samples, 2, 2)
+    center = matrix[2 * samples : 2 * samples + 2, 2 * samples : 2 * samples + 2]
+    with np.errstate(over="ignore", invalid="ignore"):
+        offsets = observation - mixed - mixed.transpose(0, 2, 1) + center
+    if not np.all(np.isfinite(offsets)):
+        raise ValueError("offset covariance overflows float64")
+    return offsets
+
+
+def circle_angular_rows(
+    observation_jacobians: ArrayLike, tangent_bases: ArrayLike
+) -> FloatArray:
+    """Return rows of ``radius * d(theta_i)`` against the joint parameters.
+
+    The angular position of a candidate on the declared circle depends on the
+    observation and the declared center, never on the declared radius, and a
+    rigid translation of the circle leaves it unchanged. Row ``i`` is therefore
+    ``[t_i.T J_i at sample i, -t_i.T J_i at the center, 0 at the radius]``,
+    scaled to length units. It differs from the tangent row of the candidate
+    itself, which also moves with the center.
+    """
+    observation = _validated_jacobians(observation_jacobians)
+    count = len(observation)
+    bases = _validated_bases(tangent_bases, count)
+    with np.errstate(over="ignore", invalid="ignore"):
+        contracted = np.einsum("ia,iab->ib", bases, observation, optimize=True)
+    if not np.all(np.isfinite(contracted)):
+        raise ValueError("angular rows overflow float64")
+    rows = np.zeros((count, 2 * count + 3))
+    index = np.arange(count)
+    block = np.zeros((count, count, 2))
+    block[index, index, :] = contracted
+    rows[:, : 2 * count] = block.reshape(count, 2 * count)
+    rows[:, 2 * count : 2 * count + 2] = -contracted
+    return rows
+
+
+def signed_arc_rows(angular_rows: ArrayLike, angles: ArrayLike) -> FloatArray:
+    """Return ``(N-1, 2N+3)`` sensitivity rows of adjacent signed arcs.
+
+    For ``arc = radius * angle`` between consecutive candidates, the first-order
+    response is ``radius*d(theta_j) - radius*d(theta_i) + angle*d(radius)``.
+    The declared radius therefore enters every arc with the same parameter, so
+    arcs stay correlated through it. An antipodal pair has no determined angle;
+    supply ``nan`` there and mask the resulting row instead of choosing a branch.
+    """
+    rows = _validated_rows(angular_rows, "angular_rows")
+    count = len(rows)
+    if rows.shape[1] != 2 * count + 3:
+        raise ValueError("angular_rows must have 2N+3 joint parameter columns")
+    separations = np.asarray(angles, dtype=np.float64)
+    if separations.shape != (count - 1,):
+        raise ValueError("one angle is required per adjacent sample pair")
+    arcs = rows[1:] - rows[:-1]
+    arcs[:, 2 * count + 2] = separations
+    return arcs
+
+
+def radial_residual_rows(normals: ArrayLike) -> FloatArray:
+    """Return ``(N, 2N+3)`` rows of the pre-projection radial residual.
+
+    The residual ``||x_i - c|| - R`` responds as ``[u_i.T at sample i,
+    -u_i.T at the center, -1 at the radius]``. Unlike the post-projection
+    residual, which is zero by construction, this quantity carries the original
+    discrepancy between the observation and the declared circle, and its
+    propagated covariance states how large that discrepancy should be if the
+    declared model and joint covariance are both correct.
+    """
+    bases = _validated_bases(normals)
+    count = len(bases)
+    rows = np.zeros((count, 2 * count + 3))
+    index = np.arange(count)
+    block = np.zeros((count, count, 2))
+    block[index, index, :] = bases
+    rows[:, : 2 * count] = block.reshape(count, 2 * count)
+    rows[:, 2 * count : 2 * count + 2] = -bases
+    rows[:, 2 * count + 2] = -1.0
+    return rows

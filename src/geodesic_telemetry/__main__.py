@@ -5,7 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .ciw_adapter import MAX_INPUT_BYTES, parse_json, respond
+from .ciw_adapter import MAX_INPUT_BYTES, REQUEST_SCHEMAS, parse_json, respond
 from .operation import GTERefusal, OPERATION_ID
 
 
@@ -27,7 +27,10 @@ def main() -> int:
     try:
         with args.request.open("rb") as source:
             data = parse_json(source.read(MAX_INPUT_BYTES + 1))
-        response = respond({"schema": "ciw.adapter-request.v1", "operation_id": OPERATION_ID, "inputs": data})
+        # The declared request schema selects its operation; nothing is upgraded.
+        declared = data.get("schema") if isinstance(data, dict) else None
+        operation = REQUEST_SCHEMAS.get(declared, OPERATION_ID)
+        response = respond({"schema": "ciw.adapter-request.v1", "operation_id": operation, "inputs": data})
     except (GTERefusal, OSError) as exc:
         refusal = exc.to_dict() if isinstance(exc, GTERefusal) else {"code": "input_io", "message": str(exc)}
         response = {"schema": "ciw.adapter-response.v1", "status": "refused", "refusal": refusal}

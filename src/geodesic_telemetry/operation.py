@@ -66,14 +66,25 @@ def _array(value, shape: tuple[int, ...], name: str) -> np.ndarray:
     return np.array(value, dtype=float)
 
 
-def validate_request(request: dict) -> dict:
-    """Validate and detach inputs without converting units or inferring uncertainty."""
-    _object(request, {"schema", "observations", "constraint", "policy"}, "request")
-    _require(request["schema"] == "gte.circle-request.v1", "input_schema", "Unsupported request schema")
-    obs = _object(request["observations"], {
-        "source_id", "observation_ids", "time_origin", "time_s", "points_m",
-        "coordinate_frame", "quantity_order", "unit", "covariance",
-    }, "observations")
+OBSERVATION_FIELDS = {
+    "source_id", "observation_ids", "time_origin", "time_s", "points_m",
+    "coordinate_frame", "quantity_order", "unit", "covariance",
+}
+CONSTRAINT_FIELDS = {
+    "constraint_id", "version", "kind", "metric", "coordinate_frame", "center_m",
+    "radius_m", "valid_time_s", "geometry_uncertainty",
+}
+
+
+def _validate_observations(value) -> tuple[str, int, np.ndarray, np.ndarray]:
+    """Validate the observation record shared by every request version.
+
+    Returns the declared frame, sample count, acquisition times and the
+    observation covariance block. That block is checked for shape only here:
+    a version that also declares geometry uncertainty must admit the assembled
+    joint matrix, because a valid block pair can still be jointly invalid.
+    """
+    obs = _object(value, OBSERVATION_FIELDS, "observations")
     _text(obs["source_id"], "source_id")
     frame = _text(obs["coordinate_frame"], "coordinate_frame")
     _require(obs["quantity_order"] == ["x", "y"], "input_order", "Quantity order must be [x,y]")
@@ -104,33 +115,58 @@ def validate_request(request: dict) -> dict:
     _require(cov["meaning"] == "joint_observation_covariance", "input_covariance",
              "Require an explicitly declared joint observation covariance")
     _text(cov["source"], "covariance.source")
-    matrix = _array(cov["matrix"], (2*n, 2*n), "covariance.matrix")
-    try:
-        validate_covariance(matrix, dimension=2*n)
-    except (ValueError, np.linalg.LinAlgError) as exc:
-        raise GTERefusal("input_covariance", str(exc)) from exc
-    con = _object(request["constraint"], {
-        "constraint_id", "version", "kind", "metric", "coordinate_frame", "center_m",
-        "radius_m", "valid_time_s", "geometry_uncertainty",
-    }, "constraint")
+    return frame, n, time, _array(cov["matrix"], (2*n, 2*n), "covariance.matrix")
+
+
+def _validate_constraint(value, frame: str, time: np.ndarray) -> dict:
+    """Validate the declared circle apart from its uncertainty declaration.
+
+    Each request version owns the ``geometry_uncertainty`` rule: v1 accepts the
+    ``fixed_exact`` string only, and a later version declares parameters,
+    ordering and covariance instead of widening that string.
+    """
+    con = _object(value, CONSTRAINT_FIELDS, "constraint")
     _text(con["constraint_id"], "constraint_id")
     _text(con["version"], "constraint.version")
     _require(con["kind"] == "circle" and con["metric"] == "euclidean",
              "unsupported_geometry", "Only a circle with declared Euclidean ambient metric is supported")
     _require(con["coordinate_frame"] == frame, "input_frame", "Observation and constraint frames must match")
-    _require(con["geometry_uncertainty"] == "fixed_exact", "unsupported_uncertainty",
-             "This reference requires fixed exact geometry; uncertain geometry must not be silently discarded")
     _array(con["center_m"], (2,), "center_m")
     _require(_number(con["radius_m"], "radius_m") > 0, "input_geometry", "Radius must be positive")
     start, end = _array(con["valid_time_s"], (2,), "valid_time_s")
     _require(start < end, "input_time", "Constraint validity must be a nonempty half-open interval")
     _require(bool(np.all((time >= start) & (time < end))), "constraint_not_valid",
              "Constraint must be valid at every acquisition time in [from,to)")
-    policy = _object(request["policy"], {"max_correction_m", "max_linearization_ratio"}, "policy")
+    return con
+
+
+def _validate_correction_policy(policy: dict) -> None:
+    """Validate the correction and linearization limits shared by all versions."""
     _require(_number(policy["max_correction_m"], "max_correction_m") >= 0,
              "input_policy", "Correction limit must be nonnegative")
     _require(_number(policy["max_linearization_ratio"], "max_linearization_ratio") > 0,
              "input_policy", "Linearization ratio limit must be positive")
+
+
+def _admit_covariance(matrix: np.ndarray, dimension: int) -> np.ndarray:
+    """Admit a declared covariance without repairing it."""
+    try:
+        return validate_covariance(matrix, dimension=dimension)
+    except (ValueError, np.linalg.LinAlgError) as exc:
+        raise GTERefusal("input_covariance", str(exc)) from exc
+
+
+def validate_request(request: dict) -> dict:
+    """Validate and detach inputs without converting units or inferring uncertainty."""
+    _object(request, {"schema", "observations", "constraint", "policy"}, "request")
+    _require(request["schema"] == "gte.circle-request.v1", "input_schema", "Unsupported request schema")
+    frame, n, time, matrix = _validate_observations(request["observations"])
+    _admit_covariance(matrix, 2*n)
+    con = _validate_constraint(request["constraint"], frame, time)
+    _require(con["geometry_uncertainty"] == "fixed_exact", "unsupported_uncertainty",
+             "This reference requires fixed exact geometry; uncertain geometry must not be silently discarded")
+    policy = _object(request["policy"], {"max_correction_m", "max_linearization_ratio"}, "policy")
+    _validate_correction_policy(policy)
     return deepcopy(request)
 
 

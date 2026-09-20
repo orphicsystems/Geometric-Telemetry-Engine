@@ -8,9 +8,10 @@ second workbench, identity system, state-estimation authority or execution polic
 
 - Read `docs/CONTRACT.md`, `docs/STACK_INTEGRATION.md` and
   `docs/CLAUDE_HANDOFF.md` before changing the operation boundary.
-- Preserve `gte.project-circle.v1` and its versioned request/result semantics.
-  Coordinate incompatible changes with the CIW adapter and its runtime pin;
-  introduce a new schema/operation version where required.
+- Preserve `gte.project-circle.v1` and `gte.project-circle.v2` and their
+  versioned request/result semantics. Neither version reinterprets the other's
+  declarations. Coordinate incompatible changes with the CIW adapter and its
+  runtime pin; introduce a new schema/operation version where required.
 - Keep numerical code in GTE. CIW binds, executes, retains and represents the
   operation; do not copy this implementation into the workbench.
 - Treat the stack as compatible capability composition, not a mandatory linear
@@ -34,11 +35,29 @@ second workbench, identity system, state-estimation authority or execution polic
 - Declare metric, frame, coordinate order, units, acquisition time and constraint
   validity. No silent frame/unit conversion, resampling, winding inference or
   physical dynamics.
-- The initial circle has fixed exact geometry. Refuse unsupported uncertain
-  geometry; do not silently substitute zero uncertainty for missing information.
+- v1 geometry is fixed and exact; it refuses an uncertain declaration. v2 accepts
+  a declared joint Gaussian over `[center_x, center_y, radius]` and refuses the
+  v1 string. Never silently substitute zero uncertainty for missing information:
+  the observation/geometry cross block is required, and an exactly zero matrix is
+  an explicit independence declaration, not an omission.
+- Admit the *assembled* joint covariance, not the blocks one at a time. Two
+  individually valid blocks joined by an impossible correlation must be refused.
+- Keep `estimation_basis` honest. A deliberately exact synthetic circle and an
+  empirically estimated physical one are different claims, and a declaration that
+  disagrees with the numbers supplied is refused.
+- Declared geometry is shared by every sample. Retain the observation, geometry
+  and cross terms of each propagated covariance; the geometry term has rank at
+  most three for any batch size and must never be treated as noise that averages
+  away. Radial candidate uncertainty exists only because geometry is uncertain.
+- A post-projection residual is zero by construction and can never test the
+  model. Use the pre-projection residual standardized by its predicted sigma,
+  and an independent reference, to assess a physical claim. Report where the
+  first-order approximation fails rather than widening its claimed domain.
 - Preserve cross-sample covariance blocks. Primary manifold uncertainty is joint
   tangent covariance, with tangent bases and reference points. Ambient projected
-  covariance is a rank-deficient diagnostic, not a full-rank posterior.
+  covariance is a diagnostic, not a posterior: it is rank deficient under exact
+  geometry, and its extra rank under v2 comes from the declared geometry rather
+  than from added evidence.
 - Label Jacobian propagation as first order, conditional on the declared model.
   A smaller displayed covariance or a zero post-projection residual is not
   evidence of improved physical accuracy.
@@ -69,6 +88,10 @@ second workbench, identity system, state-estimation authority or execution polic
 - Use analytic fixtures, finite-difference Jacobian checks, covariance correlation
   checks and relevant metamorphic properties. Add Monte Carlo comparison only
   with a declared distribution, seed, sample count and approximation domain.
+- A reference comparison must declare its reference uncertainty, residual type,
+  sampling/independence basis and two-sided acceptance criteria, and must include
+  an arm with a deliberately wrong constraint. An experiment that cannot detect a
+  wrong constraint has not tested anything.
 - Report observed test results and unrun checks accurately. Standalone operation,
   workbench integration, physical qualification and production readiness are
   distinct claims.

@@ -1,0 +1,354 @@
+{
+  "schema": "gte.circle-request.v2",
+  "observations": {
+    "source_id": "synthetic-rotary-bench-reference",
+    "observation_ids": [
+      "holdout-0",
+      "holdout-1",
+      "holdout-2",
+      "holdout-3",
+      "holdout-4",
+      "holdout-5"
+    ],
+    "time_origin": "2026-03-02T09:15:00Z",
+    "time_s": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      1.25
+    ],
+    "points_m": [
+      [
+        0.2252636498942444,
+        0.12469737205111076
+      ],
+      [
+        -0.2374389097859948,
+        -0.013043717937853229
+      ],
+      [
+        -0.21110966542870438,
+        -0.119299785342434
+      ],
+      [
+        0.10650979621492176,
+        -0.2386086305049304
+      ],
+      [
+        0.20840906538210724,
+        -0.16224484988185495
+      ],
+      [
+        0.22712697856558883,
+        -0.13269066839333576
+      ]
+    ],
+    "coordinate_frame": "bench-plane",
+    "quantity_order": [
+      "x",
+      "y"
+    ],
+    "unit": "m",
+    "covariance": {
+      "matrix": [
+        [
+          2.9e-07,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0
+        ],
+        [
+          0.0,
+          2.9e-07,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08
+        ],
+        [
+          4e-08,
+          0.0,
+          2.9e-07,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0
+        ],
+        [
+          0.0,
+          4e-08,
+          0.0,
+          2.9e-07,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08
+        ],
+        [
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          2.9e-07,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0
+        ],
+        [
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          2.9e-07,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08
+        ],
+        [
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          2.9e-07,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0
+        ],
+        [
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          2.9e-07,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08
+        ],
+        [
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          2.9e-07,
+          0.0,
+          4e-08,
+          0.0
+        ],
+        [
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          2.9e-07,
+          0.0,
+          4e-08
+        ],
+        [
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          2.9e-07,
+          0.0
+        ],
+        [
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          4e-08,
+          0.0,
+          2.9e-07
+        ]
+      ],
+      "ordering": "sample-major:x,y",
+      "unit": "m^2",
+      "meaning": "joint_observation_covariance",
+      "source": "declared acquisition model: isotropic 0.0005 m per coordinate plus a 0.0002 m common mode shared by all samples"
+    }
+  },
+  "constraint": {
+    "constraint_id": "synthetic-rotary-bench-circle",
+    "version": "2",
+    "kind": "circle",
+    "metric": "euclidean",
+    "coordinate_frame": "bench-plane",
+    "center_m": [
+      0.012430192922592303,
+      -0.006962553443844573
+    ],
+    "radius_m": 0.249906267544031,
+    "valid_time_s": [
+      0.0,
+      60.0
+    ],
+    "geometry_uncertainty": {
+      "kind": "declared_joint_gaussian",
+      "parameter_order": [
+        "center_x",
+        "center_y",
+        "radius"
+      ],
+      "unit": "m",
+      "covariance": {
+        "matrix": [
+          [
+            1.2206524101466811e-08,
+            -1.0712167466148375e-09,
+            -7.504699445692277e-10
+          ],
+          [
+            -1.0712167466148375e-09,
+            1.0735940796006842e-08,
+            5.299183757854123e-10
+          ],
+          [
+            -7.504699445692277e-10,
+            5.299183757854123e-10,
+            5.6988224223999665e-09
+          ]
+        ],
+        "ordering": "geometry:center_x,center_y,radius",
+        "unit": "m^2",
+        "meaning": "geometry_parameter_covariance",
+        "source": "Gauss-Newton geometric circle fit to 24 calibration points; sigma^2 (A^T A)^-1 with fitted residual sigma 3.676666e-04 m on 21 degrees of freedom"
+      },
+      "estimation_basis": "empirical_estimate",
+      "reference": "estimated from a calibration draw disjoint from these observations; the independent reference circle is declared synthetically in validation/constraint_experiment.py and was not measured physically"
+    }
+  },
+  "observation_geometry_cross_covariance": {
+    "matrix": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "ordering": "rows:sample-major:x,y|columns:geometry:center_x,center_y,radius",
+    "unit": "m^2",
+    "meaning": "observation_geometry_cross_covariance",
+    "source": "declared zero: the calibration draw and the held-out acquisition are independent by construction in this experiment"
+  },
+  "policy": {
+    "max_correction_m": 0.01,
+    "max_linearization_ratio": 0.05,
+    "max_geometry_relative_sigma": 0.02
+  }
+}

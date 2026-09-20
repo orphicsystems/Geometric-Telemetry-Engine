@@ -16,3 +16,7 @@ jobs:
       - run: python -m pip install -e '.[dev]'
       - run: python -m pytest -q
       - run: python -m geodesic_telemetry project examples/circle.json
+      - run: python -m geodesic_telemetry project examples/circle-uncertain.json
+      # The constraint experiment exits nonzero when the declared arm loses
+      # coverage or a deliberately wrong constraint goes undetected.
+      - run: python validation/constraint_experiment.py --trials 600

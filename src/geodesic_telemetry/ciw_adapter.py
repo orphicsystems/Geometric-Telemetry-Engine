@@ -6,8 +6,11 @@ import math
 import sys
 
 from .operation import GTERefusal, OPERATION_ID, project_request
+from .operation_v2 import OPERATION_ID_V2, REQUEST_SCHEMA_V2, project_request_v2
 
 MAX_INPUT_BYTES = 4 * 1024 * 1024
+OPERATIONS = {OPERATION_ID: project_request, OPERATION_ID_V2: project_request_v2}
+REQUEST_SCHEMAS = {"gte.circle-request.v1": OPERATION_ID, REQUEST_SCHEMA_V2: OPERATION_ID_V2}
 
 
 def parse_json(payload: bytes) -> dict:
@@ -49,9 +52,11 @@ def respond(request: dict) -> dict:
         if (not isinstance(request, dict) or request.keys() != {"schema", "operation_id", "inputs"}
                 or request["schema"] != "ciw.adapter-request.v1"):
             raise GTERefusal("input_schema", "Unsupported adapter request")
-        if request["operation_id"] != OPERATION_ID:
-            raise GTERefusal("operation_unavailable", "Only gte.project-circle.v1 is supported")
-        envelope.update(status="ok", data=project_request(request["inputs"]))
+        operation = OPERATIONS.get(request["operation_id"])
+        if operation is None:
+            raise GTERefusal("operation_unavailable",
+                             f"Supported operations are {sorted(OPERATIONS)}")
+        envelope.update(status="ok", data=operation(request["inputs"]))
     except GTERefusal as exc:
         envelope.update(status="refused", refusal=exc.to_dict())
     return envelope

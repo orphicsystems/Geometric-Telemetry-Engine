@@ -9,8 +9,10 @@ capability within this scope.
 
 GTE provides geometry operations behind the existing CIW adapter seam. Its first
 operation, `gte.project-circle.v1`, produces a geometric reconciliation candidate
-and uncertainty diagnostics for a declared circle. It does not replace the
-workbench, measurement chain, physical estimator or decision layer.
+and uncertainty diagnostics for a declared exact circle. `gte.project-circle.v2`
+adds the case where the circle is itself an estimate carrying a declared joint
+covariance over `[center_x, center_y, radius]`. Neither replaces the workbench,
+measurement chain, physical estimator or decision layer.
 
 The architectural direction is **composable scientific instrumentation for
 physical systems with geometry**: observations, geometry and state estimates can
@@ -46,11 +48,15 @@ universal schema or silently flatten distinct kinds of evidence into `State`.
 | Uncertainty | Retain covariance basis/order, correlations, shared parameters and approximation meaning |
 | Provenance | Preserve source evidence and separate operation/execution/result/verification identities |
 
-The v1 GTE request accepts declared observations, with `source_id` and ordered
-observation IDs retained in the result. It does not yet accept a typed upstream
-estimate or geometry-artifact reference. Such an extension must preserve source
-kind and result/evidence binding explicitly instead of relabeling an estimate as
-a fresh observation.
+Both GTE requests accept declared observations, with `source_id` and ordered
+observation IDs retained in the result. Neither accepts a typed upstream estimate
+or geometry-artifact reference. The v2 geometry declaration is a plain parameter
+block with a free-text `reference`, not a binding to an upstream result: it
+records that a geometry estimate exists and what its covariance is, and does not
+link it to the evidence or result identity it came from. Supplying that link is
+the boundary work for the first composition that actually consumes an upstream
+estimate, and it must preserve source kind and result/evidence binding
+explicitly instead of relabeling an estimate as a fresh observation.
 
 Covariance quantifies uncertainty under declared probabilistic and numerical
 assumptions. It is not a general measure of epistemic confidence, model
@@ -62,8 +68,8 @@ complete physical model.
 
 | Component | Responsibility | Integration status in this GTE foundation |
 | --- | --- | --- |
-| GTE | Declared circle projection, joint covariance propagation and shortest-arc diagnostics | Executable Python/NumPy reference operation |
-| CIW | Explicit runtime binding, execution, separate identities, retained records and replay | Additive headless adapter path; see CIW's GTE operating guide |
+| GTE | Declared circle projection, joint observation/geometry covariance propagation and shortest-arc diagnostics | Executable Python/NumPy reference operations v1 and v2 |
+| CIW | Explicit runtime binding, execution, separate identities, retained records and replay | Additive headless adapter path bound to v1; the v2 operation ID is not yet bound or pinned |
 | RCI | Measurement-chain configuration, calibration and calibrated observation evidence | Existing stack boundary; no direct RCI-to-GTE workflow supplied |
 | FSRT | Physical model, state estimation, residuals, covariance and domain checks | Existing stack boundary; GTE does not replace its estimates |
 | JSPT | General sensitivity/Jacobian/covariance operations and independent comparisons | Future integration; the analytic circle Jacobian remains local in this slice |
@@ -98,19 +104,38 @@ domain-specific Godot viewport. The JSON subprocess contract is documented in
 
 ## Covariance boundary
 
-For `N` two-dimensional observations, the input matrix is `2N × 2N` in
+For `N` two-dimensional observations, the v1 input matrix is `2N × 2N` in
 sample-major `x,y` order. Cross-sample blocks are supplied explicitly and remain
 in the computation. The primary output is `N × N` local arc-length tangent
 covariance; it has one intrinsic coordinate per projected sample. Each tangent
 basis and reference point is retained. The `2N × 2N` ambient covariance is a
 separate diagnostic and is generally singular.
 
-Both matrices describe first-order propagation through a deterministic function
-conditional on exact fixed geometry. They do not add evidence, estimate a
+v2 extends the declared parameter vector by the three geometry parameters, so
+the admitted matrix is `(2N+3) × (2N+3)` assembled from a `2N × 2N` observation
+block, a `3 × 3` geometry block and a required `2N × 3` cross block. The
+assembled matrix is what must be positive semidefinite; a pair of individually
+valid blocks joined by an impossible correlation is refused. An exactly zero
+cross block declares independence explicitly instead of assuming it.
+
+The three geometry parameters are shared by every sample, so their contribution
+has rank at most three whatever the batch size and does not average away as
+independent measurement noise would. v2 therefore reports each propagated
+covariance split into observation, geometry and cross terms that sum back to it.
+It also reports radial covariance, which is identically zero under v1: a
+candidate lies on the declared circle by construction, so it acquires radial
+uncertainty only when the circle itself is uncertain. For the same reason the
+ambient covariance stops being rank deficient.
+
+All of these matrices describe first-order propagation through a deterministic
+function conditional on the declared model. They do not add evidence, estimate a
 physical process covariance or establish a calibrated posterior. Projection can
 increase some uncertainties, particularly when observations lie inside the
 circle. Neither a smaller covariance nor enforced circle satisfaction proves the
-circle is the correct model.
+circle is the correct model. A declared geometry covariance is a statement about
+the constraint, not a measurement of it; `estimation_basis` records whether it
+was declared exactly or estimated, and the operation refuses a declaration that
+disagrees with the numbers supplied.
 
 For a future estimate-consuming operation, an estimate imported from FSRT or
 another provider must retain its source kind, original result/evidence binding
@@ -138,11 +163,15 @@ authorization from this label.
 1. **Executable foundation.** Circle operation, full joint covariance, explicit
    refusals/held candidates and retained headless CIW investigations. This is the
    implemented scope of the current increment.
-2. **Constraint validity and uncertain geometry.** Establish an independently
-   observed constraint-validity bench. Add uncertain center/radius only with a
-   joint observation/geometry covariance, cross terms, parameter ordering and
-   shared-uncertainty retention. Introduce a versioned schema rather than changing
-   `fixed_exact` semantics.
+2. **Constraint validity and uncertain geometry.** Uncertain center/radius
+   through `gte.project-circle.v2`, with a joint observation/geometry covariance,
+   required cross terms, declared parameter ordering and retained shared
+   uncertainty, on a versioned schema that leaves `fixed_exact` semantics alone.
+   Implemented here, together with a reproducible reference experiment whose
+   geometry is estimated from a disjoint calibration draw. The independently
+   *measured* constraint bench is not implemented; the experiment's reference
+   circle is synthetic. The CIW adapter binding and runtime pin for v2 are
+   separate work in that repository.
 3. **Real trace and domain extension.** Select one measurable physical system,
    document its acquisition/calibration and frames, and retain a trace with an
    independent reference. Compare the unconstrained result and GTE candidate on

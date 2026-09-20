@@ -1,0 +1,118 @@
+{
+  "schema": "gte.constraint-experiment.v1",
+  "operation_id": "gte.project-circle.v2",
+  "seed": 20260302,
+  "trials": 600,
+  "samples_per_trial": 6,
+  "reference": {
+    "kind": "declared_synthetic_circle",
+    "center_m": [
+      0.0124,
+      -0.0071
+    ],
+    "radius_m": 0.25,
+    "reference_uncertainty": "exactly zero; the reference is declared, not measured",
+    "physically_acquired": false
+  },
+  "acquisition": {
+    "calibration_samples": 24,
+    "calibration_sigma_m": 0.0004,
+    "observation_sigma_m": 0.0005,
+    "common_mode_sigma_m": 0.0002,
+    "calibration_holdout_independence": "disjoint draws from the same generator stream"
+  },
+  "residual_type": "held-out reference error of the reconciled candidate, standardized by the predicted first-order sigma",
+  "acceptance": {
+    "level": 0.95,
+    "two_sided_z": 1.959963984540054,
+    "interval_z": 2.5758293035489004,
+    "independence_basis": "one sample per trial; samples within a trial share the same geometry error and are not independent"
+  },
+  "arms": {
+    "declared_estimate": {
+      "declared_center_offset_m": 0.0,
+      "declared_radius_offset_m": 0.0,
+      "tangential": {
+        "trials": 600,
+        "coverage": 0.935,
+        "accepted_interval": [
+          0.9270813908017775,
+          0.9729186091982224
+        ],
+        "accepted": true,
+        "rms_standardized_error": 1.0255496595308062
+      },
+      "radial": {
+        "trials": 600,
+        "coverage": 0.9366666666666666,
+        "accepted_interval": [
+          0.9270813908017775,
+          0.9729186091982224
+        ],
+        "accepted": true,
+        "rms_standardized_error": 0.9985310005457875
+      },
+      "all_sample_tangential_coverage": 0.9416666666666667,
+      "all_sample_radial_coverage": 0.9430555555555555,
+      "pre_projection_residual_rms_z": 1.0000933365588194,
+      "held_by_policy": 0
+    },
+    "wrong_center": {
+      "declared_center_offset_m": 0.003,
+      "declared_radius_offset_m": 0.0,
+      "tangential": {
+        "trials": 600,
+        "coverage": 0.9366666666666666,
+        "accepted_interval": [
+          0.9270813908017775,
+          0.9729186091982224
+        ],
+        "accepted": true,
+        "rms_standardized_error": 1.0190951882442878
+      },
+      "radial": {
+        "trials": 600,
+        "coverage": 0.041666666666666664,
+        "accepted_interval": [
+          0.9270813908017775,
+          0.9729186091982224
+        ],
+        "accepted": false,
+        "rms_standardized_error": 16.996234182328312
+      },
+      "all_sample_tangential_coverage": 0.9402777777777778,
+      "all_sample_radial_coverage": 0.060833333333333336,
+      "pre_projection_residual_rms_z": 3.8664235282917465,
+      "held_by_policy": 0
+    },
+    "wrong_radius": {
+      "declared_center_offset_m": 0.0,
+      "declared_radius_offset_m": 0.002,
+      "tangential": {
+        "trials": 600,
+        "coverage": 0.935,
+        "accepted_interval": [
+          0.9270813908017775,
+          0.9729186091982224
+        ],
+        "accepted": true,
+        "rms_standardized_error": 1.0174087394647835
+      },
+      "radial": {
+        "trials": 600,
+        "coverage": 0.0,
+        "accepted_interval": [
+          0.9270813908017775,
+          0.9729186091982224
+        ],
+        "accepted": false,
+        "rms_standardized_error": 14.730050816952637
+      },
+      "all_sample_tangential_coverage": 0.9425,
+      "all_sample_radial_coverage": 0.0,
+      "pre_projection_residual_rms_z": 3.7220411061862078,
+      "held_by_policy": 0
+    }
+  },
+  "failed_expectations": []
+}

@@ -16,8 +16,8 @@ invariant-corpus citation. The sketch is preserved byte-for-byte in
 manifolds, geodesic dynamics and Lyapunov filtering; it was not an implemented or
 validated runtime.
 
-The current increment establishes a bounded Python/NumPy reference operation and
-the existing CIW integration seam. It extends the instrumentation stack instead
+The repository now carries two bounded Python/NumPy reference operations and the
+existing CIW integration seam. It extends the instrumentation stack instead
 of creating a separate state-estimation or verification system. Read
 [`CONTRACT.md`](CONTRACT.md), [`STACK_INTEGRATION.md`](STACK_INTEGRATION.md) and
 [`../AGENTS.md`](../AGENTS.md) first.
@@ -55,20 +55,81 @@ The foundation does not provide sensor calibration, physical qualification,
 GNSS/RTK processing, a dynamical state estimator, a stability proof, a real-time
 loop, a C++ backend or a GTE-specific Godot viewport.
 
+### Phase 2 — Delivered uncertain geometry
+
+- `gte.project-circle.v2` with `gte.circle-request.v2` and
+  `gte.circle-result.v2`. v1 is untouched and still refuses uncertain geometry;
+  v2 refuses the `fixed_exact` string. The adapter dispatches on operation ID,
+  the CLI on the declared request schema, and neither upgrades a request.
+- Geometry declared as a joint Gaussian over `[center_x, center_y, radius]` in
+  metres, with its own recorded source and a required `2N x 3`
+  observation/geometry cross block. An exactly zero cross block is the explicit
+  independence declaration; omitting it is a refusal. The assembled
+  `(2N+3) x (2N+3)` matrix is what gets admitted, so two individually valid
+  blocks joined by an impossible correlation are refused rather than rescaled.
+- `estimation_basis` separates `declared_exact_synthetic` from
+  `empirical_estimate` and is refused when it disagrees with the numbers
+  supplied, so a deliberately exact synthetic circle cannot be presented as an
+  estimate of a physical one.
+- Analytic joint Jacobian `dp/dx = J`, `dp/dc = I - J`, `dp/dR = u`, checked
+  against central differences in every block. The three geometry columns are
+  shared by all samples, so the geometry term has rank at most three for any
+  batch size; a test holds the batch-mean variance constant from four to
+  sixty-four samples while independent noise falls as `1/N`.
+- Radial, tangent, tangent-radial cross, adjacent-arc and pre-projection
+  residual covariances, each also split into observation, geometry and cross
+  terms that sum back to the total. Radial candidate uncertainty is entirely
+  geometry-borne: under v1 it is identically zero, and the reported
+  `shared_geometry_radial_variance_fraction` on the shipped fixture is `1.0`.
+- Conditioning against the *offset* `x_i - c`, whose covariance includes the
+  center block and the observation/center cross terms, plus
+  `radius_relative_sigma`, `center_relative_sigma`, a `bilinear_ratio` for the
+  neglected `dR du` product, and a `max_geometry_relative_sigma` policy limit
+  that holds the whole batch like the existing limits.
+- `normalized_radial_residual`: the pre-projection residual standardized by the
+  sigma the declared joint covariance predicts for it. The post-projection
+  residual stays reported and stays zero by construction; it is never used as
+  evidence.
+- A reproducible constraint experiment,
+  [`validation/constraint_experiment.py`](../validation/constraint_experiment.py),
+  whose geometry is fitted to a calibration draw disjoint from the held-out
+  observations it reconciles, with declared arms for a correct estimate, a
+  displaced center and a wrong radius. It exits nonzero if the declared arm
+  loses coverage or a wrong constraint goes undetected, and CI runs it.
+
+Phase 2 does **not** deliver the CIW side: the workbench is still bound and
+pinned to `gte.project-circle.v1` only, and no v2 request has been created,
+inspected or replayed through it. The experiment's reference circle is declared
+synthetically; no physical circle was measured. The geometry declaration is a
+parameter block with a free-text `reference`, not a typed binding to an upstream
+result or evidence identity.
+
 ### Validation record
 
-Validation performed on 2026-09-20 with Python 3.12.14, NumPy 2.4.3 and
-pytest 9.0.2:
+Phase 1 validation was performed on 2026-09-20 with Python 3.12.14, NumPy 2.4.3
+and pytest 9.0.2: 81 tests passed, finite-difference and analytic Jacobians
+agreed, a seeded 120,000-sample Monte Carlo matched the tangent covariance,
+invalid mixed-scale covariance was rejected, and a CIW child-process create,
+inspect and replay run passed for `gte.project-circle.v1`.
+
+Phase 2 validation was performed on 2026-09-20 with Python 3.11.15, NumPy 2.4.6
+and pytest 9.1.1:
 
 | Check | Observed outcome |
 | --- | --- |
-| `python -m pytest -q` | 81 passed, including 38 geometry tests |
-| `pip install --no-deps --no-build-isolation -e .` and installed `gte project examples/circle.json` | Successful package installation and standalone execution |
-| Finite-difference and analytic Jacobians | Agreement within declared test tolerances |
-| Seeded 120,000-sample small-noise Monte Carlo | Agreement with local tangent covariance within the declared comparison tolerance |
-| Invalid mixed-scale covariance | Rejected, including negative small variances concealed by a large independent block in the initial implementation |
-| Raw input, policy holds, stale constraint, malformed JSON, singularity and antipodal ambiguity | Covered by operation tests |
-| CIW real child-process creation, inspection and replay | Initial 20-test integrated run passed; final companion pin/gate are recorded in CIW's GTE guide |
+| `python -m pytest -q` | 149 passed in 9.3 s; the 81 Phase 1 tests are unchanged |
+| `python -m geodesic_telemetry project examples/circle.json` and `examples/circle-uncertain.json` | Both executed standalone and selected their declared operation |
+| Joint Jacobian against central differences | Agreement to `3e-9` in every observation and geometry block, including the arc and residual rows |
+| v2 with an exactly zero geometry declaration | Reproduces the v1 tangent and ambient covariances to `1e-24` and the v1 projected points and arcs exactly |
+| Seeded 200,000-sample Monte Carlo over all `2N+3` parameters | Tangent, radial, tangent-radial cross and arc covariances within 2% relative Frobenius error at a linearization ratio of `9.3e-4` |
+| The same construction outside the declared domain | At a linearization ratio of `1.05`, the first-order radial covariance is wrong by 40%; a test asserts the failure so the claimed domain cannot be widened silently |
+| Shared-geometry persistence | Batch-mean radial variance from a declared radius is exactly `sigma_R^2` at both 4 and 64 samples, while independent observation noise falls by the expected factor of 16 |
+| Constraint experiment, 600 trials, seed 20260302 | Declared arm: tangential coverage 0.935, radial 0.937, both inside the accepted interval `[0.9271, 0.9729]`, RMS standardized error 1.03 and 1.00, pre-projection residual RMS z 1.00 |
+| Same experiment, deliberately wrong constraints | Displaced center (3 mm): radial coverage 0.042, RMS z 17.0. Wrong radius (2 mm): radial coverage 0.000, RMS z 14.7. Both kept tangential coverage near 0.94, and neither was held by policy |
+| Jointly impossible covariance blocks | Refused with `input_covariance` although each block is separately valid |
+| `estimation_basis` disagreeing with the declared numbers | Refused with `geometry_uncertainty_inconsistent` in both directions |
+| CIW create, inspect and replay for `gte.project-circle.v2` | **Not run.** No workbench binding or runtime pin exists for v2 |
+| Any physically acquired circle | **Not run.** Every fixture and reference circle in this repository is synthetic |
 
 The source revision is pinned by CIW's `src/ciw/adapter-runtimes.json`; that file
 is the authoritative paired runtime binding. The companion integration guide is
@@ -91,50 +152,57 @@ Python/platform jobs; local testing alone does not establish their remote result
 
 ## Next work
 
-### Phase 2 — Constraint validity and uncertain geometry
+### Phase 2 remainder — workbench binding and a measured constraint
 
-Start with a concrete experiment before adding general abstractions. Choose a
-circle fixture whose geometry can be independently measured. Record radius and
-center, acquisition time, measurement conditions, uncertainty source and an
-independent reference. Distinguish a deliberately exact synthetic declaration
-from an empirically estimated physical constraint.
+The numerical work of Phase 2 is done. Two pieces of it are not, and both need
+something outside this repository.
 
-Build and test the following bounded changes:
+1. **Bind v2 in CIW.** Add `gte.project-circle.v2` to CIW's
+   `operation_provider` manifest under its existing `backend` operation role;
+   no estimator qualification is implied and no new role is needed. Extend the
+   adapter path to carry the v2 operation ID and the `gte.circle-request.v2`
+   object unchanged, then update `src/ciw/adapter-runtimes.json` to the GTE
+   commit that contains v2. Create, inspect and replay one v2 investigation,
+   and confirm every retained v1 request still replays to the same result under
+   the new pin. Record the outcome in CIW's `docs/GTE.md`. The result is larger
+   than a v1 result and its arc covariance contains `null` entries at antipodal
+   pairs; check that CIW retains and re-serializes both without repair.
+2. **Measure a constraint.** Everything in this repository's experiment is
+   synthetic, including the reference circle. Choose a circle whose geometry can
+   be independently measured, and record radius and center, acquisition time,
+   measurement conditions, the instrument and its uncertainty, and the
+   independent reference separately from the fitted estimate. Keep the existing
+   experiment structure: the geometry estimate must come from a calibration
+   acquisition disjoint from the reconciled batch, and the wrong-center and
+   wrong-radius arms must stay, because an experiment that cannot detect a wrong
+   constraint has not tested anything. Expect the declared coverage to be harder
+   to achieve than it is synthetically; report where it fails rather than
+   loosening the acceptance criteria.
 
-1. Version the request/result contract to represent uncertain geometry with
-   parameter order `[center_x, center_y, radius]`, units and an explicitly
-   declared joint covariance over observations and geometry. Do not retrofit
-   uncertainty into the v1 `fixed_exact` declaration.
-2. Derive and independently check the joint Jacobian. Include all cross terms;
-   the shared geometry contribution must remain correlated across samples and
-   must not average away as independent measurement noise.
-3. Retain numerical conditioning and approximation-domain checks. Compare
-   Jacobian propagation against a seeded Monte Carlo experiment within the
-   declared small-noise regime and outside it. Report where the approximation
-   fails rather than silently broadening its claimed validity.
-4. Establish tests for wrong center/radius, changed geometry, excessive
-   corrections and validity boundaries. Use independent physical reference
-   errors to assess correctness; post-projection residual zero is guaranteed by
-   construction and cannot validate the model.
-5. Extend CIW through its existing operation/result boundary, update its pin,
-   and replay retained requests. Preserve existing v1 fixture outcomes.
+Do not extend the numerical surface further before those two are done. In
+particular, do not add a third schema version to carry a physical measurement
+that the v2 contract already represents.
 
 If the next selected use case consumes an upstream estimate or geometry
 artifact, add explicit source kind and original result/evidence references at
-that boundary. Conceptual `State`, `Estimate`, `Telemetry` and `Geometry` types
-must specialize the existing CIW contracts only where an actual composition
-requires it. Preserve coordinate frames, units, time and covariance semantics;
-do not introduce a second universal record or identity system.
+that boundary. The v2 `geometry_uncertainty.reference` field is free text and is
+deliberately not such a binding. Conceptual `State`, `Estimate`, `Telemetry` and
+`Geometry` types must specialize the existing CIW contracts only where an actual
+composition requires it. Preserve coordinate frames, units, time and covariance
+semantics; do not introduce a second universal record or identity system.
 
 If availability/freshness becomes necessary, distinguish acquisition validity,
 knowledge availability and evaluation `as_of`. Retain all required timestamps
 and evaluate deterministic rules against the recorded `as_of`; do not let
-current wall-clock time change an old replay. The current v1 contract implements
-acquisition validity only.
+current wall-clock time change an old replay. A geometry estimate has its own
+knowledge time, which the current contract does not represent: v1 and v2 both
+implement acquisition validity only.
 
-Acceptance evidence: analytic and finite-difference agreement, retained joint
-correlation, declared Monte Carlo comparison, wrong-geometry cases, unchanged v1
-replay and one reproducible independently referenced constraint experiment.
+Acceptance evidence for the remainder: a v2 investigation created, inspected and
+replayed through CIW under an updated pin; unchanged replay of every retained v1
+request; and one constraint experiment whose reference is measured rather than
+declared, reported with its instrument uncertainty and the same two-sided
+acceptance criteria and wrong-constraint arms used here.
 
 ### Phase 3 — One real trace and domain model
 
