@@ -14,6 +14,30 @@ This component owns **geometric reconciliation and tangent uncertainty**. The [s
 
 Projection onto a declared circle does not establish improved physical accuracy. The current operation is neither a dynamical estimator nor an RTK/GNSS solver.
 
+## Coordinate and covariance flow
+
+```mermaid
+flowchart TD
+O["Observed points in named frame"] --> P["Circle projection"]
+  G["Exact center, radius and metric"] --> P
+  P --> J["Projection Jacobians"]
+  P --> T["Tangents at projected points"]
+  J --> L["Joint map L from tangent rows"]
+  T --> L
+  C["Full joint covariance in x,y order"] --> CT["Joint arc-length tangent covariance"]
+  L --> CT
+  C --> CA["Ambient projected covariance"]
+  J --> CA
+  CT --> R["Result with bases, points and order"]
+  CA --> R
+  T --> R
+  R -. "separate persistence boundary" .-> W["CIW records and explicit replay"]
+```
+
+Solid arrows show local computation; dotted arrows show the separate CIW boundary. The primary matrix is N by N in local arc-length coordinates, with a tangent basis and projected reference point per sample. The 2N by 2N ambient matrix is a generally singular diagnostic. Both retain cross-sample covariance and neither is a calibrated posterior. Original observations, residuals and antipodal arc ambiguity remain in the result contract.
+
+[Instrumentation diagram atlas](https://github.com/giasonpooni/Computational-Instrumentation-Workbench/blob/main/docs/DIAGRAMS.md).
+
 ## Interoperability
 
 Integrations use the component's documented contract and an explicit adapter. They preserve source observations, ordered quantities, units, coordinate/frame meaning, time semantics, missingness and declared uncertainty where applicable. An unimplemented field or conversion must be reported as unsupported rather than silently inferred.

@@ -21,6 +21,26 @@ The current engine is a bounded Python/NumPy geometric operation. It does not
 implement a C++ backend, dynamical estimator, GNSS/RTK solver, stability
 certificate or production control system.
 
+## Circle operation at a glance
+
+```mermaid
+flowchart TD
+O["Observations and joint covariance"] --> V["Validate declared request"]
+  G["Fixed circle, frame and metric"] --> V
+  V -->|"invalid"| F["Explicit refusal"]
+  V -->|"admitted"| P["Project onto circle"]
+  P --> D["Residuals and tangent uncertainty"]
+  D --> L{"Declared limits met?"}
+  L -->|"yes"| E["Eligible candidate"]
+  L -->|"no"| H["Held candidate and diagnostics"]
+  E -. "separate record owner" .-> W["CIW investigation"]
+  H -. "separate record owner" .-> W
+```
+
+Solid arrows show the implemented circle operation; dotted arrows mark CIW ownership across the existing adapter boundary. Observations remain intact. Eligibility concerns the declared correction and linearization limits; first-order tangent uncertainty is conditional on fixed, exact circle geometry.
+
+[Instrumentation diagram atlas](https://github.com/giasonpooni/Computational-Instrumentation-Workbench/blob/main/docs/DIAGRAMS.md).
+
 ## Technical naming
 
 The project now uses **Geometric Telemetry Engine** as its technical display
