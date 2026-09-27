@@ -2,12 +2,12 @@
 
 Part of **Notation Systems' computational instrumentation and evidence infrastructure** for industrial and cyber-physical systems.
 
-[Stack map](https://github.com/giasonpooni/Computational-Instrumentation-Workbench/blob/main/docs/STACK.md) · [Component role and interfaces](docs/STACK_ROLE.md)
+[Stack map](https://github.com/giasonpooni/Notations-Engineering-Terminal/blob/main/docs/STACK.md) · [Component role and interfaces](docs/STACK_ROLE.md)
 
 **Constraint-based geometric reconciliation and uncertainty propagation.**
 
 GTE provides declared geometric operations for the
-[Computational Instrumentation Workbench](https://github.com/giasonpooni/Computational-Instrumentation-Workbench).
+[Notations Engineering Terminal (CIW)](https://github.com/giasonpooni/Notations-Engineering-Terminal).
 The executable foundation is a Python/NumPy circle reference operation: retain
 telemetry and its joint covariance, compute a geometric reconciliation
 candidate, expose the original mismatch and propagated uncertainty, and retain
@@ -39,7 +39,7 @@ O["Observations and joint covariance"] --> V["Validate declared request"]
 
 Solid arrows show the implemented circle operation; dotted arrows mark CIW ownership across the existing adapter boundary. Observations remain intact. Eligibility concerns the declared correction and linearization limits; first-order tangent uncertainty is conditional on fixed, exact circle geometry.
 
-[Instrumentation diagram atlas](https://github.com/giasonpooni/Computational-Instrumentation-Workbench/blob/main/docs/DIAGRAMS.md).
+[Instrumentation diagram atlas](https://github.com/giasonpooni/Notations-Engineering-Terminal/blob/main/docs/DIAGRAMS.md).
 
 ## Technical naming
 
@@ -113,7 +113,7 @@ knowledge availability and separate freshness/`as_of` semantics are unsupported.
 
 ## Retain an investigation in CIW
 
-Keep GTE and CIW as separate checkouts. CIW's
+Keep GTE and Notations Engineering Terminal (CIW) as separate checkouts. CIW's
 `src/ciw/adapter-runtimes.json` records the required GTE commit. Use that exact
 clean GTE checkout; an unrecognized source revision is refused. From the CIW
 repository root, with the GTE checkout at `../gte`:
