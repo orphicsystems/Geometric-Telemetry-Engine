@@ -2,6 +2,14 @@
 
 Part of **Notation Systems' computational instrumentation and evidence infrastructure** for industrial and cyber-physical systems.
 
+## Notation Systems and this instrument
+
+**Notation Systems develops evidence-backed industrial intelligence and computational instrumentation, connecting expert knowledge and observations to bounded, inspectable work.** Its domains remain **PAYLOAD** (physical operations, facilities, materials and logistics, including Caravan), **LANDSHARK** (land/site and spatial constraints), and **TRADEWIND** (contracts, prices and exposure). PayloadOS/ESM govern industrial evidence/state; Dossier Services packages scoped service outputs.
+
+GTE owns **declared geometric reconciliation and conditional uncertainty propagation**. [Notations Systems Terminal (NET)](https://github.com/giasonpooni/Notations-Systems-Terminal) coordinates investigations without absorbing the geometry kernel. Existing NET / `net` / `ciw`, distribution/import identities and `gte.*` contracts remain intact. New workload families extend existing boundaries rather than replacing this repository or creating a universal plant model.
+
+The intended expertise-amplification path is **expert input → reviewed specification → bounded execution → observations and checks → authorized integration/release**. Manufacturing, robotics, materials, GIS/remote sensing, DSP and analytics are workload families, not completed adapters. Cartesian Graphics is the firm's games/graphics/physics/simulation label; 1792 is a reference workload, not evidence that a declared circle models a physical system. Raw observations, geometric candidates, operation, execution and verification remain distinct. General capture and dependency-aware rebuilding remain targets; logical containers are not OS security sandboxes. Existing numerical assumptions and licences are unchanged. Evaluate accepted, integrated work alongside human effort, cost, rework and domain-specific validation.
+
 [Stack map](https://github.com/giasonpooni/Notations-Engineering-Terminal/blob/main/docs/STACK.md) · [Component role and interfaces](docs/STACK_ROLE.md)
 
 **Constraint-based geometric reconciliation and uncertainty propagation.**
