@@ -2,12 +2,12 @@
 
 Part of **Notation Systems Inc's computational instrumentation and evidence infrastructure** for industrial and cyber-physical systems.
 
-[Stack map](https://github.com/giasonpooni/Notations-Engineering-Terminal/blob/main/docs/STACK.md) · [Component role and interfaces](docs/STACK_ROLE.md)
+[Stack map](https://github.com/atomtrapping/Notations-Systems-Terminal/blob/main/docs/STACK.md) · [Component role and interfaces](docs/STACK_ROLE.md)
 
 **Constraint-based geometric reconciliation and uncertainty propagation.**
 
 GTE provides declared geometric operations for the
-[Notations Engineering Terminal (CIW)](https://github.com/giasonpooni/Notations-Engineering-Terminal).
+[Notations Engineering Terminal (CIW)](https://github.com/atomtrapping/Notations-Systems-Terminal).
 The executable foundation is a Python/NumPy circle reference operation: retain
 telemetry and its joint covariance, compute a geometric reconciliation
 candidate, expose the original mismatch and propagated uncertainty, and retain
@@ -53,7 +53,7 @@ O["Observations and joint covariance"] --> V["Validate declared request"]
 
 Solid arrows show the implemented circle operation; dotted arrows mark CIW ownership across the existing adapter boundary. Observations remain intact. Eligibility concerns the declared correction and linearization limits; first-order tangent uncertainty is conditional on fixed, exact circle geometry.
 
-[Instrumentation diagram atlas](https://github.com/giasonpooni/Notations-Engineering-Terminal/blob/main/docs/DIAGRAMS.md).
+[Instrumentation diagram atlas](https://github.com/atomtrapping/Notations-Systems-Terminal/blob/main/docs/DIAGRAMS.md).
 
 ## Technical naming
 
@@ -70,7 +70,7 @@ GNSS solver and stability-verification runtime each require additional models
 and validation and are not present capabilities.
 
 The canonical repository is
-[`Geometric-Telemetry-Engine`](https://github.com/giasonpooni/Geometric-Telemetry-Engine).
+[`Geometric-Telemetry-Engine`](https://github.com/atomtrapping/Notations-Telemetry-Engine).
 The distribution name `geodesic-telemetry-engine`, Python namespace
 `geodesic_telemetry`, and versioned `gte.*` contracts retain their existing
 identifiers for compatibility. New documentation and CIW runtime bindings use

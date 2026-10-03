@@ -5,7 +5,7 @@ operation. It is not a dynamical estimator, GNSS solver, verification certificat
 or authorization to replace observations. Python/NumPy is the executable reference.
 
 The current project display name is **Geometric Telemetry Engine (GTE)**.
-The canonical repository is `giasonpooni/Geometric-Telemetry-Engine`; historical
+The canonical repository is `atomtrapping/Notations-Telemetry-Engine`; historical
 package names and the operation's stable identifiers are unchanged. Geodesic
 diagnostics are one operation family within its geometric scope.
 
