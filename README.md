@@ -23,15 +23,17 @@ certificate or production control system.
 
 ## Organization
 
-**Notation Systems Inc** is the parent organization.
+**Notation Systems Inc** is the parent organization: a scientific computing and systems engineering company developing computational instruments, software and interactive environments for understanding and building physical and virtual systems.
+
+The company's development direction connects measurement, state estimation and sensor fusion, scientific modelling, simulation and execution, from materials and machines to interactive worlds.
 
 | Division | Focus |
 | --- | --- |
-| **Notations Gaming** | Games, graphics and interactive worlds. |
-| **Notations Manufacturing** | Industrial design, materials and manufacturing systems. |
-| **Notations Laboratories** | Research, scientific computing, simulation and experimental validation. |
+| **Notations Gaming** | Games, graphics, world building, interactive environments and gameplay simulation. |
+| **Notations Manufacturing** | Design, machinery integration, process development, fabrication and production systems. |
+| **Notations Laboratories** | Research and experimental validation in scientific computing, measurement, physics and chemistry modelling, materials and simulation. |
 
-This repository contributes geometric telemetry and uncertainty tools to **Notations Laboratories**, supporting measurement workflows across the divisions.
+**Repository role:** Geometric Telemetry contributes declared geometric reconciliation and uncertainty propagation to **Notations Laboratories**. It supports broader measurement, state estimation and cyberphysical development through inspectable computational results. Physical use requires appropriate calibration, repeatable validation and operating envelopes; numerical results alone do not authorize machinery control.
 
 ## Circle operation at a glance
 
