@@ -4,7 +4,7 @@ Geometric Telemetry Engine provides `gte.project-circle.v1` through the
 Computational Instrumentation Workbench (CIW) subprocess adapter. GTE owns the
 numerical operation; CIW owns its runtime binding, retained investigation,
 inspection, replay and separate evidence/operation/execution/result/verification
-identities. The canonical repository is `giasonpooni/Geometric-Telemetry-Engine`;
+identities. The canonical repository is `atomtrapping/Notations-Telemetry-Engine`;
 existing package names and operation identifiers remain compatible.
 
 ## Implemented flow

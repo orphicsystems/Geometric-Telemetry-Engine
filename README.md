@@ -2,20 +2,34 @@
 
 Part of **Notation Systems' computational instrumentation and evidence infrastructure** for industrial and cyber-physical systems.
 
-## Notation Systems and this instrument
+## Organization
+
+**Notation Systems Inc** is the parent organization: a scientific computing and systems engineering company developing computational instruments, software and interactive environments for understanding and building physical and virtual systems.
+
+The company's development direction connects measurement, state estimation and sensor fusion, scientific modelling, simulation and execution, from materials and machines to interactive worlds.
+
+| Division | Focus |
+| --- | --- |
+| **Notations Gaming** | Games, graphics, world building, interactive environments and gameplay simulation. |
+| **Notations Manufacturing** | Design, machinery integration, process development, fabrication and production systems. |
+| **Notations Laboratories** | Research and experimental validation in scientific computing, measurement, physics and chemistry modelling, materials and simulation. |
+
+**Repository role:** Geometric Telemetry contributes declared geometric reconciliation and uncertainty propagation to **Notations Laboratories**. It supports broader measurement, state estimation and cyberphysical development through inspectable computational results. Physical use requires appropriate calibration, repeatable validation and operating envelopes; numerical results alone do not authorize machinery control.
+
+## Instrument role
 
 **Notation Systems develops evidence-backed industrial intelligence and computational instrumentation, connecting expert knowledge and observations to bounded, inspectable work.** Its domains remain **PAYLOAD** (physical operations, facilities, materials and logistics, including Caravan), **LANDSHARK** (land/site and spatial constraints), and **TRADEWIND** (contracts, prices and exposure). PayloadOS/ESM govern industrial evidence/state; Dossier Services packages scoped service outputs.
 
-GTE owns **declared geometric reconciliation and conditional uncertainty propagation**. [Notations Systems Terminal (NET)](https://github.com/giasonpooni/Notations-Systems-Terminal) coordinates investigations without absorbing the geometry kernel. Existing NET / `net` / `ciw`, distribution/import identities and `gte.*` contracts remain intact. New workload families extend existing boundaries rather than replacing this repository or creating a universal plant model.
+GTE owns **declared geometric reconciliation and conditional uncertainty propagation**. [Notations Systems Terminal (NET)](https://github.com/atomtrapping/Notations-Systems-Terminal) coordinates investigations without absorbing the geometry kernel. Existing NET / `net` / `ciw`, distribution/import identities and `gte.*` contracts remain intact. New workload families extend existing boundaries rather than replacing this repository or creating a universal plant model.
 
-The intended expertise-amplification path is **expert input → reviewed specification → bounded execution → observations and checks → authorized integration/release**. Manufacturing, robotics, materials, GIS/remote sensing, DSP and analytics are workload families, not completed adapters. Cartesian Graphics is the firm's games/graphics/physics/simulation label; 1792 is a reference workload, not evidence that a declared circle models a physical system. Raw observations, geometric candidates, operation, execution and verification remain distinct. General capture and dependency-aware rebuilding remain targets; logical containers are not OS security sandboxes. Existing numerical assumptions and licences are unchanged. Evaluate accepted, integrated work alongside human effort, cost, rework and domain-specific validation.
+The intended expertise-amplification path is **expert input → reviewed specification → bounded execution → observations and checks → authorized integration/release**. Manufacturing, robotics, materials, GIS/remote sensing, DSP and analytics are workload families, not completed adapters. Notations Gaming is the firm's games/graphics/physics/simulation label; 1792 is a reference workload, not evidence that a declared circle models a physical system. Raw observations, geometric candidates, operation, execution and verification remain distinct. General capture and dependency-aware rebuilding remain targets; logical containers are not OS security sandboxes. Existing numerical assumptions and licences are unchanged. Evaluate accepted, integrated work alongside human effort, cost, rework and domain-specific validation.
 
-[Stack map](https://github.com/giasonpooni/Notations-Engineering-Terminal/blob/main/docs/STACK.md) · [Component role and interfaces](docs/STACK_ROLE.md)
+[Stack map](https://github.com/atomtrapping/Notations-Systems-Terminal/blob/main/docs/STACK.md) · [Component role and interfaces](docs/STACK_ROLE.md)
 
 **Constraint-based geometric reconciliation and uncertainty propagation.**
 
 GTE provides declared geometric operations for the
-[Notations Engineering Terminal (CIW)](https://github.com/giasonpooni/Notations-Engineering-Terminal).
+[Notations Engineering Terminal (CIW)](https://github.com/atomtrapping/Notations-Systems-Terminal).
 The executable foundation is a Python/NumPy circle reference operation: retain
 telemetry and its joint covariance, compute a geometric reconciliation
 candidate, expose the original mismatch and propagated uncertainty, and retain
@@ -47,7 +61,7 @@ O["Observations and joint covariance"] --> V["Validate declared request"]
 
 Solid arrows show the implemented circle operation; dotted arrows mark CIW ownership across the existing adapter boundary. Observations remain intact. Eligibility concerns the declared correction and linearization limits; first-order tangent uncertainty is conditional on fixed, exact circle geometry.
 
-[Instrumentation diagram atlas](https://github.com/giasonpooni/Notations-Engineering-Terminal/blob/main/docs/DIAGRAMS.md).
+[Instrumentation diagram atlas](https://github.com/atomtrapping/Notations-Systems-Terminal/blob/main/docs/DIAGRAMS.md).
 
 ## Technical naming
 
@@ -64,7 +78,7 @@ GNSS solver and stability-verification runtime each require additional models
 and validation and are not present capabilities.
 
 The canonical repository is
-[`Geometric-Telemetry-Engine`](https://github.com/giasonpooni/Geometric-Telemetry-Engine).
+[`Geometric-Telemetry-Engine`](https://github.com/atomtrapping/Notations-Telemetry-Engine).
 The distribution name `geodesic-telemetry-engine`, Python namespace
 `geodesic_telemetry`, and versioned `gte.*` contracts retain their existing
 identifiers for compatibility. New documentation and CIW runtime bindings use

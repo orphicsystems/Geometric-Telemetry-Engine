@@ -1,7 +1,7 @@
 # Geometric Telemetry Engine in the instrumentation stack
 
 Notation Systems develops computational instrumentation and evidence infrastructure for industrial and cyber-physical systems.
-This component owns **geometric reconciliation and tangent uncertainty**. The [stack map](https://github.com/giasonpooni/Computational-Instrumentation-Workbench/blob/main/docs/STACK.md) locates all public components and distinguishes implemented paths from specifications and scaffolds.
+This component owns **geometric reconciliation and tangent uncertainty**. The [stack map](https://github.com/atomtrapping/Notations-Systems-Terminal/blob/main/docs/STACK.md) locates all public components and distinguishes implemented paths from specifications and scaffolds.
 
 ## Current boundary
 
@@ -36,7 +36,7 @@ O["Observed points in named frame"] --> P["Circle projection"]
 
 Solid arrows show local computation; dotted arrows show the separate CIW boundary. The primary matrix is N by N in local arc-length coordinates, with a tangent basis and projected reference point per sample. The 2N by 2N ambient matrix is a generally singular diagnostic. Both retain cross-sample covariance and neither is a calibrated posterior. Original observations, residuals and antipodal arc ambiguity remain in the result contract.
 
-[Instrumentation diagram atlas](https://github.com/giasonpooni/Computational-Instrumentation-Workbench/blob/main/docs/DIAGRAMS.md).
+[Instrumentation diagram atlas](https://github.com/atomtrapping/Notations-Systems-Terminal/blob/main/docs/DIAGRAMS.md).
 
 ## Interoperability
 
